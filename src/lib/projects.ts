@@ -61,7 +61,8 @@ export const projects: Project[] = [
       { name: "Walnut", hex: "#4a342a" },
     ],
     materials: ["Calacatta marble", "Shaker cabinetry", "Unlacquered brass", "Reclaimed oak"],
-    challenge: "A heritage Menlo Park home with a kitchen that had been awkwardly extended in the nineties.",
+    challenge:
+      "A heritage Menlo Park home with a kitchen that had been awkwardly extended in the nineties.",
     solution:
       "We restored the original proportions, introduced bespoke cabinetry to ceiling height and anchored the room with a single, monolithic marble island.",
     narrative:
@@ -87,8 +88,7 @@ export const projects: Project[] = [
       "A primary suite that felt closer to a guest room than a true sanctuary for its owners.",
     solution:
       "A custom oak headboard wall, layered linens in undyed tones and a wardrobe that disappears into the architecture.",
-    narrative:
-      "The result is a room with almost nothing in it, and everything you need.",
+    narrative: "The result is a room with almost nothing in it, and everything you need.",
   },
   {
     slug: "hyde-park-bath",
@@ -127,7 +127,8 @@ export const projects: Project[] = [
       { name: "Charcoal", hex: "#2c2620" },
     ],
     materials: ["Solid oak table", "Boucle dining chairs", "Linen drapery", "Sculptural pendant"],
-    challenge: "Clients who entertain every weekend wanted a dining room that could seat ten without feeling formal.",
+    challenge:
+      "Clients who entertain every weekend wanted a dining room that could seat ten without feeling formal.",
     solution:
       "A long oak refectory table, soft boucle chairs and floor-to-ceiling linen drapery soften the formal proportions.",
     narrative: "Long lunches, longer dinners — the room invites both.",
@@ -147,9 +148,16 @@ export const projects: Project[] = [
       { name: "Cognac", hex: "#7a3e22" },
       { name: "Brass", hex: "#a8803a" },
     ],
-    materials: ["Floor-to-ceiling oak joinery", "Cognac leather", "Hand-knotted wool rug", "Brass task lighting"],
-    challenge: "Two professionals working from home needed a single shared study that didn't feel corporate.",
-    solution: "We treated the room as a library — walls of warm oak, a single sculptural desk and rich, tactile leather.",
+    materials: [
+      "Floor-to-ceiling oak joinery",
+      "Cognac leather",
+      "Hand-knotted wool rug",
+      "Brass task lighting",
+    ],
+    challenge:
+      "Two professionals working from home needed a single shared study that didn't feel corporate.",
+    solution:
+      "We treated the room as a library — walls of warm oak, a single sculptural desk and rich, tactile leather.",
     narrative: "It reads as a place to think slowly.",
   },
 ];

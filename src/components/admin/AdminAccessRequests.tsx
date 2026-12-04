@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { listAccessRequests, decideAccessRequest, type AccessRequest } from "@/lib/admin-access.functions";
+import {
+  listAccessRequests,
+  decideAccessRequest,
+  type AccessRequest,
+} from "@/lib/admin-access.functions";
 import { Btn, Card } from "./ui";
+import { errorMessage } from "@/lib/utils";
 
 const POLL_MS = 20000;
 
@@ -14,8 +19,8 @@ export function useAccessRequests() {
     try {
       setRequests(await fetchRequests());
       setError(null);
-    } catch (err: any) {
-      setError(err?.message ?? "Could not load access requests.");
+    } catch (err: unknown) {
+      setError(errorMessage(err, "Could not load access requests."));
     }
   }, [fetchRequests]);
 
@@ -50,8 +55,8 @@ export function AdminAccessRequests({ onChanged }: { onChanged?: () => void }) {
       await reload();
       onChanged?.();
       setMsg(approve ? "Access granted." : "Request declined.");
-    } catch (err: any) {
-      setMsg(err?.message ?? "Something went wrong.");
+    } catch (err: unknown) {
+      setMsg(errorMessage(err, "Something went wrong."));
     } finally {
       setBusyId(null);
     }
@@ -73,8 +78,16 @@ export function AdminAccessRequests({ onChanged }: { onChanged?: () => void }) {
         )}
       </div>
 
-      {error && <p className="mt-3 text-sm text-destructive" role="alert">{error}</p>}
-      {msg && <p className="mt-3 text-sm text-muted-foreground" role="status" aria-live="polite">{msg}</p>}
+      {error && (
+        <p className="mt-3 text-sm text-destructive" role="alert">
+          {error}
+        </p>
+      )}
+      {msg && (
+        <p className="mt-3 text-sm text-muted-foreground" role="status" aria-live="polite">
+          {msg}
+        </p>
+      )}
 
       {pending.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">No one is waiting for elevated access.</p>

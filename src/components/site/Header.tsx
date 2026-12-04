@@ -4,7 +4,6 @@ import { Menu, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSiteContent } from "@/lib/site-content";
 
-
 const nav = [
   { to: "/", label: "Home" },
   { to: "/portfolio", label: "Portfolio" },
@@ -28,27 +27,24 @@ export function Header() {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled || open
-          ? "bg-background/90 backdrop-blur-md border-b border-border"
-          : "bg-gray-50"
+        scrolled || open ? "bg-background/90 backdrop-blur-md border-b border-border" : "bg-gray-50"
       }`}
     >
       <div className="mx-auto max-w-7xl px-6 py-5 md:py-6 flex items-center justify-between">
-
         <Link to="/" className="flex items-baseline gap-2" onClick={() => setOpen(false)}>
           <span className="font-serif text-2xl tracking-tight">{branding.studioMark}</span>
           <span className="eyebrow">{branding.studioName}</span>
         </Link>
-
 
         <nav className="hidden items-center gap-10 md:flex" aria-label="Primary">
           {nav.map((item) => (
@@ -78,7 +74,6 @@ export function Header() {
           >
             {branding.headerCta}
           </Link>
-
         </div>
 
         <button
@@ -112,7 +107,6 @@ export function Header() {
             >
               {branding.headerCta}
             </Link>
-
           </nav>
         </div>
       )}

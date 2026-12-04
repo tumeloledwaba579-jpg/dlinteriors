@@ -12,7 +12,13 @@ import office from "@/assets/project-office.jpg";
 export type CategoryItem = { title: string; tag: string; image: string };
 export type ServiceTeaser = { title: string; body: string };
 export type ProcessStep = { title: string; body: string };
-export type ServiceCard = { icon: string; title: string; body: string; for: string; investment: string };
+export type ServiceCard = {
+  icon: string;
+  title: string;
+  body: string;
+  for: string;
+  investment: string;
+};
 export type Phase = { phase: string; duration: string };
 export type NextStep = { label: string };
 
@@ -182,14 +188,38 @@ export const DEFAULTS: SiteContent = {
     intro:
       "Including large and small renovations. The studio scales its involvement to suit each commission — from a single room to a full estate.",
     items: [
-      { title: "Small to Medium Projects", body: "From a single room through to medium-sized luxury homes, hospitality, retail and corporate spaces." },
-      { title: "Large Scale Projects", body: "Corporate interiors, boutique hotels, restaurants, clubs, large residences and game lodges." },
-      { title: "Construction & Renovations", body: "We outsource and project-manage builds, liaising with architects and contractors to your brief." },
-      { title: "Hard Finishes", body: "Tile layouts and choices, ceiling design, bathroom layout, sanitary ware, lighting design." },
-      { title: "Soft Finishes", body: "Fabrics, window treatments, headboards, ottomans, chairs, sofas — layered with intent." },
-      { title: "Custom Furniture", body: "Sofas, chairs, tables, TV units and home theatres — designed uniquely to your lifestyle." },
-      { title: "Accessories & Art", body: "For the perfect finish we hand-pick antiques, rugs, art and framing." },
-      { title: "Specifying & Sourcing", body: "We specify and source anything the home requires — cutlery, crockery, linen and beyond." },
+      {
+        title: "Small to Medium Projects",
+        body: "From a single room through to medium-sized luxury homes, hospitality, retail and corporate spaces.",
+      },
+      {
+        title: "Large Scale Projects",
+        body: "Corporate interiors, boutique hotels, restaurants, clubs, large residences and game lodges.",
+      },
+      {
+        title: "Construction & Renovations",
+        body: "We outsource and project-manage builds, liaising with architects and contractors to your brief.",
+      },
+      {
+        title: "Hard Finishes",
+        body: "Tile layouts and choices, ceiling design, bathroom layout, sanitary ware, lighting design.",
+      },
+      {
+        title: "Soft Finishes",
+        body: "Fabrics, window treatments, headboards, ottomans, chairs, sofas — layered with intent.",
+      },
+      {
+        title: "Custom Furniture",
+        body: "Sofas, chairs, tables, TV units and home theatres — designed uniquely to your lifestyle.",
+      },
+      {
+        title: "Accessories & Art",
+        body: "For the perfect finish we hand-pick antiques, rugs, art and framing.",
+      },
+      {
+        title: "Specifying & Sourcing",
+        body: "We specify and source anything the home requires — cutlery, crockery, linen and beyond.",
+      },
     ],
     linkLabel: "Explore all services",
   },
@@ -225,14 +255,28 @@ export const DEFAULTS: SiteContent = {
   },
   "about.process": {
     eyebrow: "How we work",
-    heading:
-      "A clear, calm process — from first conversation to the day you move back in.",
+    heading: "A clear, calm process — from first conversation to the day you move back in.",
     steps: [
-      { title: "Discovery", body: "We meet in your home, listen carefully, and understand how you live before we draw a single line." },
-      { title: "Concept", body: "We present a complete design direction — palette, materials, planning, references — for you to react to." },
-      { title: "Refinement", body: "Together we evolve the design, choose every finish, and confirm the budget and timeline." },
-      { title: "Procurement", body: "We manage every order, every maker and every delivery so you don't have to." },
-      { title: "Install & Reveal", body: "We hand over a finished home, styled and ready to live in — often in a single day." },
+      {
+        title: "Discovery",
+        body: "We meet in your home, listen carefully, and understand how you live before we draw a single line.",
+      },
+      {
+        title: "Concept",
+        body: "We present a complete design direction — palette, materials, planning, references — for you to react to.",
+      },
+      {
+        title: "Refinement",
+        body: "Together we evolve the design, choose every finish, and confirm the budget and timeline.",
+      },
+      {
+        title: "Procurement",
+        body: "We manage every order, every maker and every delivery so you don't have to.",
+      },
+      {
+        title: "Install & Reveal",
+        body: "We hand over a finished home, styled and ready to live in — often in a single day.",
+      },
     ],
   },
   "about.quote": {
@@ -252,12 +296,48 @@ export const DEFAULTS: SiteContent = {
   },
   "services.cards": {
     items: [
-      { icon: "Home", title: "Full Interior Design", body: "End-to-end design from concept through procurement to install day — typically for new homes, full renovations or complete refurnishings.", for: "Homeowners taking on a whole house or major renovation.", investment: "From R85,000" },
-      { icon: "Layout", title: "Space Planning & Layout", body: "Floor plans, joinery design and furniture layouts that resolve how rooms actually work — flow, function, light, and proportion.", for: "Renovations, extensions or rooms that simply don't sit right.", investment: "From R18,000" },
-      { icon: "Sparkles", title: "Styling & Curation", body: "We restyle existing rooms, source new pieces and curate a refreshed look using what you have alongside considered additions.", for: "Homes that need a refresh, not a renovation.", investment: "From R12,000" },
-      { icon: "Palette", title: "Color & Material Consultation", body: "A focused engagement to develop a cohesive palette and material strategy across your home — paints, finishes, fabrics and timber.", for: "Clients self-managing a build who need a guiding eye.", investment: "From R8,500" },
-      { icon: "Leaf", title: "Sustainably-led Design", body: "Built around durable, locally sourced and naturally derived materials — designed to last decades, not seasons.", for: "Homes built to last and tread lightly.", investment: "Included in all services" },
-      { icon: "ClipboardCheck", title: "Project Management", body: "On-site coordination with contractors, joiners and suppliers — we keep the build moving and the details correct.", for: "Anyone who wants their project handed over fully resolved.", investment: "Scoped per project" },
+      {
+        icon: "Home",
+        title: "Full Interior Design",
+        body: "End-to-end design from concept through procurement to install day — typically for new homes, full renovations or complete refurnishings.",
+        for: "Homeowners taking on a whole house or major renovation.",
+        investment: "From R85,000",
+      },
+      {
+        icon: "Layout",
+        title: "Space Planning & Layout",
+        body: "Floor plans, joinery design and furniture layouts that resolve how rooms actually work — flow, function, light, and proportion.",
+        for: "Renovations, extensions or rooms that simply don't sit right.",
+        investment: "From R18,000",
+      },
+      {
+        icon: "Sparkles",
+        title: "Styling & Curation",
+        body: "We restyle existing rooms, source new pieces and curate a refreshed look using what you have alongside considered additions.",
+        for: "Homes that need a refresh, not a renovation.",
+        investment: "From R12,000",
+      },
+      {
+        icon: "Palette",
+        title: "Color & Material Consultation",
+        body: "A focused engagement to develop a cohesive palette and material strategy across your home — paints, finishes, fabrics and timber.",
+        for: "Clients self-managing a build who need a guiding eye.",
+        investment: "From R8,500",
+      },
+      {
+        icon: "Leaf",
+        title: "Sustainably-led Design",
+        body: "Built around durable, locally sourced and naturally derived materials — designed to last decades, not seasons.",
+        for: "Homes built to last and tread lightly.",
+        investment: "Included in all services",
+      },
+      {
+        icon: "ClipboardCheck",
+        title: "Project Management",
+        body: "On-site coordination with contractors, joiners and suppliers — we keep the build moving and the details correct.",
+        for: "Anyone who wants their project handed over fully resolved.",
+        investment: "Scoped per project",
+      },
     ],
   },
   "services.timeline": {
@@ -286,7 +366,15 @@ export const DEFAULTS: SiteContent = {
       "The more we know, the more useful our first conversation will be. We respond to every enquiry within one working day.",
   },
   "contact.options": {
-    projectTypes: ["Full Home", "Kitchen", "Bedroom / Suite", "Bathroom", "Living Areas", "Styling Refresh", "Other"],
+    projectTypes: [
+      "Full Home",
+      "Kitchen",
+      "Bedroom / Suite",
+      "Bathroom",
+      "Living Areas",
+      "Styling Refresh",
+      "Other",
+    ],
     budgets: ["Under R100k", "R100k — R300k", "R300k — R750k", "R750k — R1.5m", "R1.5m+"],
   },
   "contact.nextSteps": {
@@ -346,7 +434,11 @@ export async function saveSection<K extends SectionKey>(key: K, data: SiteConten
 }
 
 export async function fetchSection<K extends SectionKey>(key: K): Promise<SiteContent[K]> {
-  const { data } = await supabase.from("site_content").select("data").eq("section", key).maybeSingle();
+  const { data } = await supabase
+    .from("site_content")
+    .select("data")
+    .eq("section", key)
+    .maybeSingle();
   const stored = (data?.data ?? {}) as Partial<SiteContent[K]>;
   return { ...DEFAULTS[key], ...stored } as SiteContent[K];
 }

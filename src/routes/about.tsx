@@ -5,9 +5,16 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About — dl interiors" },
-      { name: "description", content: "An independent residential interior design studio led from Johannesburg, working across South Africa." },
+      {
+        name: "description",
+        content:
+          "An independent residential interior design studio led from Johannesburg, working across South Africa.",
+      },
       { property: "og:title", content: "About — dl interiors" },
-      { property: "og:description", content: "An independent residential interior design studio led from Johannesburg." },
+      {
+        property: "og:description",
+        content: "An independent residential interior design studio led from Johannesburg.",
+      },
       { property: "og:url", content: "/about" },
     ],
     links: [{ rel: "canonical", href: "/about" }],
@@ -41,21 +48,34 @@ function AboutPage() {
       <section className="mx-auto mt-20 grid max-w-7xl gap-12 px-6 md:grid-cols-12">
         <div className="md:col-span-5">
           <div className="aspect-[4/5] overflow-hidden bg-card">
-            <img src={founder.portrait} alt="Founding designer portrait" loading="lazy" width={1024} height={1280} className="h-full w-full object-cover" />
+            <img
+              src={founder.portrait}
+              alt="Founding designer portrait"
+              loading="lazy"
+              width={1024}
+              height={1280}
+              className="h-full w-full object-cover"
+            />
           </div>
         </div>
         <div className="md:col-span-6 md:col-start-7">
           <p className="eyebrow">{founder.eyebrow}</p>
           <h2 className="mt-3 font-serif text-3xl md:text-4xl">{founder.heading}</h2>
           <div className="mt-6 space-y-5 text-base leading-relaxed text-muted-foreground">
-            {founder.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+            {founder.paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
           </div>
 
           {founder.credentials.length > 0 && (
             <div className="mt-10 border-t border-border pt-6">
               <p className="eyebrow mb-4">{founder.credentialsLabel}</p>
               <ul className="grid gap-2 text-sm md:grid-cols-2">
-                {founder.credentials.map((c) => <li key={c} className="text-foreground/80">— {c}</li>)}
+                {founder.credentials.map((c) => (
+                  <li key={c} className="text-foreground/80">
+                    — {c}
+                  </li>
+                ))}
               </ul>
             </div>
           )}
@@ -77,7 +97,14 @@ function AboutPage() {
       </section>
 
       <section className="relative mt-32 h-[60svh] min-h-[420px] w-full overflow-hidden">
-        <img src={quote.image} alt="" loading="lazy" width={1920} height={1080} className="absolute inset-0 h-full w-full object-cover" />
+        <img
+          src={quote.image}
+          alt=""
+          loading="lazy"
+          width={1920}
+          height={1080}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
         <div className="absolute inset-0 bg-background/55" />
         <div className="relative z-10 mx-auto flex h-full max-w-4xl items-center px-6 text-center">
           <blockquote className="font-serif text-3xl leading-snug md:text-5xl">
@@ -88,7 +115,10 @@ function AboutPage() {
 
       <section className="mx-auto max-w-4xl px-6 py-32 text-center">
         <h2 className="font-serif text-4xl md:text-5xl">{cta.heading}</h2>
-        <Link to="/contact" className="mt-8 inline-block rounded-full bg-foreground px-8 py-4 text-xs uppercase tracking-[0.2em] text-background hover:bg-primary transition-colors">
+        <Link
+          to="/contact"
+          className="mt-8 inline-block rounded-full bg-foreground px-8 py-4 text-xs uppercase tracking-[0.2em] text-background hover:bg-primary transition-colors"
+        >
           {cta.buttonLabel}
         </Link>
       </section>

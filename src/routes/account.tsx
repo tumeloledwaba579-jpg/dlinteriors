@@ -5,14 +5,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { useServerFn } from "@tanstack/react-start";
 import { resendOwnConfirmation } from "@/lib/account.functions";
 import { Button } from "@/components/ui/button";
-
+import { errorMessage } from "@/lib/utils";
 
 export const Route = createFileRoute("/account")({
   head: () => ({
-    meta: [
-      { title: "Your account — dl interiors" },
-      { name: "robots", content: "noindex" },
-    ],
+    meta: [{ title: "Your account — dl interiors" }, { name: "robots", content: "noindex" }],
   }),
   component: AccountPage,
 });
@@ -46,7 +43,6 @@ function AccountPage() {
   const [resendMsg, setResendMsg] = useState<string | null>(null);
   const [resendErr, setResendErr] = useState<string | null>(null);
 
-
   useEffect(() => {
     if (!loading && !user) nav({ to: "/login" });
   }, [user, loading, nav]);
@@ -54,7 +50,11 @@ function AccountPage() {
   useEffect(() => {
     if (!user) return;
     const loadProfile = async () => {
-      const { data } = await supabase.from("profiles").select("display_name,phone").eq("user_id", user.id).maybeSingle();
+      const { data } = await supabase
+        .from("profiles")
+        .select("display_name,phone")
+        .eq("user_id", user.id)
+        .maybeSingle();
       const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
       setFullName(data?.display_name || (typeof meta.full_name === "string" ? meta.full_name : ""));
       setPhone(data?.phone || user.phone || (typeof meta.phone === "string" ? meta.phone : ""));
@@ -70,16 +70,19 @@ function AccountPage() {
     );
   }
 
-  const providers = (user.identities ?? []).map(
-    (i) => PROVIDER_LABELS[i.provider] ?? i.provider,
-  );
+  const providers = (user.identities ?? []).map((i) => PROVIDER_LABELS[i.provider] ?? i.provider);
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setMsg(null);
     setErr(null);
-    const { error } = await supabase.from("profiles").upsert({ user_id: user.id, display_name: fullName.trim(), phone: phone.trim() || null }, { onConflict: "user_id" });
+    const { error } = await supabase
+      .from("profiles")
+      .upsert(
+        { user_id: user.id, display_name: fullName.trim(), phone: phone.trim() || null },
+        { onConflict: "user_id" },
+      );
     if (error) setErr(error.message);
     else setMsg("Details saved.");
     setBusy(false);
@@ -97,8 +100,8 @@ function AccountPage() {
     try {
       await resendConfirmation();
       setResendMsg("Verification email sent — check your inbox.");
-    } catch (e: any) {
-      setResendErr(e?.message ?? "Could not resend the email. Try again in a moment.");
+    } catch (e: unknown) {
+      setResendErr(errorMessage(e, "Could not resend the email. Try again in a moment."));
     } finally {
       setResendBusy(false);
     }
@@ -132,14 +135,11 @@ function AccountPage() {
         </header>
 
         {user.email && !user.email_confirmed_at && (
-          <div
-            className="mt-6 border border-destructive/30 bg-destructive/5 p-6"
-            role="alert"
-          >
+          <div className="mt-6 border border-destructive/30 bg-destructive/5 p-6" role="alert">
             <p className="eyebrow text-destructive">Verify your email</p>
             <p className="mt-2 text-sm text-muted-foreground">
-              Your email address hasn't been confirmed yet. Please check your
-              inbox for the verification link, or resend it below.
+              Your email address hasn't been confirmed yet. Please check your inbox for the
+              verification link, or resend it below.
             </p>
             <button
               type="button"
@@ -150,11 +150,7 @@ function AccountPage() {
               {resendBusy ? "Sending…" : "Resend verification email"}
             </button>
             {resendMsg && (
-              <p
-                className="mt-3 text-xs text-muted-foreground"
-                role="status"
-                aria-live="polite"
-              >
+              <p className="mt-3 text-xs text-muted-foreground" role="status" aria-live="polite">
                 {resendMsg}
               </p>
             )}
@@ -167,32 +163,19 @@ function AccountPage() {
         )}
 
         <section className="mt-10 border border-border bg-card p-8">
-
           <h2 className="eyebrow">Sign-in details</h2>
           <div className="mt-4">
             <Row label="Email" value={user.email ?? "—"} />
             <Row label="Phone" value={(user.phone ?? phone) || "—"} />
             <Row
               label="Email status"
-              value={
-                user.email_confirmed_at ? "Confirmed" : "Not confirmed yet"
-              }
+              value={user.email_confirmed_at ? "Confirmed" : "Not confirmed yet"}
             />
-            <Row
-              label="Sign-in method"
-              value={providers.length ? providers.join(", ") : "—"}
-            />
-            <Row
-              label="Member since"
-              value={new Date(user.created_at).toLocaleDateString()}
-            />
+            <Row label="Sign-in method" value={providers.length ? providers.join(", ") : "—"} />
+            <Row label="Member since" value={new Date(user.created_at).toLocaleDateString()} />
             <Row
               label="Last sign in"
-              value={
-                user.last_sign_in_at
-                  ? new Date(user.last_sign_in_at).toLocaleString()
-                  : "—"
-              }
+              value={user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString() : "—"}
             />
             <Row label="Role" value={isAdmin ? "Administrator" : "Member"} />
           </div>
@@ -234,11 +217,7 @@ function AccountPage() {
               </p>
             )}
             {msg && (
-              <p
-                className="text-xs text-muted-foreground"
-                role="status"
-                aria-live="polite"
-              >
+              <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
                 {msg}
               </p>
             )}
@@ -250,17 +229,13 @@ function AccountPage() {
               {busy ? "Saving…" : "Save details"}
             </Button>
             <p className="text-xs text-muted-foreground">
-              Your email address can't be changed here — contact the studio if
-              it needs updating.
+              Your email address can't be changed here — contact the studio if it needs updating.
             </p>
           </form>
         </section>
 
         <div className="mt-8">
-          <Link
-            to="/"
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
+          <Link to="/" className="text-xs text-muted-foreground hover:text-foreground">
             ← Back to site
           </Link>
         </div>

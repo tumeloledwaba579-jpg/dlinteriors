@@ -7,9 +7,16 @@ export const Route = createFileRoute("/portfolio")({
   head: () => ({
     meta: [
       { title: "Portfolio — dl interiors" },
-      { name: "description", content: "Selected residential interior design projects from dl interiors across Johannesburg, Pretoria and South Africa." },
+      {
+        name: "description",
+        content:
+          "Selected residential interior design projects from dl interiors across Johannesburg, Pretoria and South Africa.",
+      },
       { property: "og:title", content: "Portfolio — dl interiors" },
-      { property: "og:description", content: "Selected residential projects from across South Africa." },
+      {
+        property: "og:description",
+        content: "Selected residential projects from across South Africa.",
+      },
       { property: "og:url", content: "/portfolio" },
     ],
     links: [{ rel: "canonical", href: "/portfolio" }],
@@ -18,28 +25,52 @@ export const Route = createFileRoute("/portfolio")({
 });
 
 function PortfolioPage() {
-  const [items, setItems] = useState(staticProjects.map(p => ({ slug: p.slug, title: p.title, location: p.location, style: p.style, space: p.space, year: p.year, image: p.image })));
+  const [items, setItems] = useState(
+    staticProjects.map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      location: p.location,
+      style: p.style,
+      space: p.space,
+      year: p.year,
+      image: p.image,
+    })),
+  );
   const [active, setActive] = useState<string>("All");
 
   useEffect(() => {
-    supabase.from("projects").select("slug,title,location,style,space,year,cover_image,sort_order").eq("published", true).order("sort_order").then(({ data }) => {
-      if (data && data.length > 0) setItems(data.map(d => ({ slug: d.slug, title: d.title, location: d.location, style: d.style, space: d.space, year: d.year, image: d.cover_image ?? "" })));
-    });
+    supabase
+      .from("projects")
+      .select("slug,title,location,style,space,year,cover_image,sort_order")
+      .eq("published", true)
+      .order("sort_order")
+      .then(({ data }) => {
+        if (data && data.length > 0)
+          setItems(
+            data.map((d) => ({
+              slug: d.slug,
+              title: d.title,
+              location: d.location,
+              style: d.style,
+              space: d.space,
+              year: d.year,
+              image: d.cover_image ?? "",
+            })),
+          );
+      });
   }, []);
 
   const filters = useMemo(() => {
-    const spaces = Array.from(new Set(items.map(i => i.space).filter(Boolean)));
+    const spaces = Array.from(new Set(items.map((i) => i.space).filter(Boolean)));
     return ["All", ...spaces];
   }, [items]);
 
-  const visible = active === "All" ? items : items.filter(i => i.space === active);
+  const visible = active === "All" ? items : items.filter((i) => i.space === active);
 
   return (
     <div className="pt-24 md:pt-32">
       <header className="mx-auto max-w-7xl px-6 text-center">
-        <h1 className="font-serif text-3xl leading-tight sm:text-4xl md:text-5xl">
-          Portfolio
-        </h1>
+        <h1 className="font-serif text-3xl leading-tight sm:text-4xl md:text-5xl">Portfolio</h1>
         <p className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground">
           A selection of recent residential commissions across South Africa.
         </p>
@@ -70,7 +101,6 @@ function PortfolioPage() {
 
       <div className="mx-auto mt-8 max-w-7xl px-4 pb-16 md:mt-10 md:px-6">
         <div className="grid grid-cols-2 gap-1 sm:grid-cols-3 sm:gap-1.5 lg:grid-cols-4">
-
           {visible.map((p) => (
             <Link
               key={p.slug}
@@ -94,7 +124,9 @@ function PortfolioPage() {
               <div className="pointer-events-none absolute inset-0 flex items-end bg-gradient-to-t from-foreground/70 via-foreground/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100">
                 <div className="p-3 md:p-4">
                   <p className="font-serif text-sm text-background md:text-base">{p.title}</p>
-                  <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-background/80">{p.space}</p>
+                  <p className="mt-0.5 text-[10px] uppercase tracking-[0.18em] text-background/80">
+                    {p.space}
+                  </p>
                 </div>
               </div>
             </Link>

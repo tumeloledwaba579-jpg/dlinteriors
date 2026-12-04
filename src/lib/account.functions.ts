@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const resendOwnConfirmation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const userId = (context as any).userId;
+    const userId = context.userId;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: user, error: userErr } = await supabaseAdmin.auth.admin.getUserById(userId);

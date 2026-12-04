@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-async function assertAdmin(context: { supabase: any; userId: string }) {
+async function assertAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data, error } = await context.supabase
     .from("user_roles")
     .select("role")
@@ -23,66 +25,11 @@ export type AccessRequest = {
   decidedAt: string | null;
 };
 
-/** Current user asks the studio admin for elevated (admin) access. */
-export const requestAdminAccess = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: { reason?: string }) => ({
-    reason: (input?.reason ?? "").slice(0, 1000),
-  }))
-  .handler(async ({ data, context }) => {
-    const { supabase, userId } = context as any;
-
-    const { data: already } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (already) return { ok: true, status: "approved" as const };
-
-    const { data: pending } = await supabase
-      .from("admin_access_requests")
-      .select("id")
-      .eq("user_id", userId)
-      .eq("status", "pending")
-      .maybeSingle();
-    if (pending) return { ok: true, status: "pending" as const };
-
-    const { error } = await supabase
-      .from("admin_access_requests")
-      .insert({ user_id: userId, reason: data.reason.trim(), status: "pending" });
-    if (error) throw new Error(error.message);
-    return { ok: true, status: "pending" as const };
-  });
-
-/** Latest request belonging to the signed-in user (for status display). */
-export const myAdminAccessRequest = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabase, userId } = context as any;
-    const { data, error } = await supabase
-      .from("admin_access_requests")
-      .select("id, status, reason, created_at, decided_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!data) return null;
-    return {
-      id: data.id as string,
-      status: data.status as AccessRequest["status"],
-      reason: data.reason as string,
-      createdAt: data.created_at as string,
-      decidedAt: (data.decided_at as string | null) ?? null,
-    };
-  });
-
 /** Admin view: every access request, newest first, with the requester's email. */
 export const listAccessRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<AccessRequest[]> => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: rows, error } = await supabaseAdmin
@@ -99,7 +46,10 @@ export const listAccessRequests = createServerFn({ method: "GET" })
     const { data: profiles } = await supabaseAdmin
       .from("profiles")
       .select("user_id, display_name")
-      .in("user_id", rows.map((r) => r.user_id));
+      .in(
+        "user_id",
+        rows.map((r) => r.user_id),
+      );
     const names = new Map((profiles ?? []).map((p) => [p.user_id, p.display_name]));
 
     return rows.map((r) => ({
@@ -122,7 +72,7 @@ export const decideAccessRequest = createServerFn({ method: "POST" })
     return { id: input.id, approve: !!input.approve };
   })
   .handler(async ({ data, context }) => {
-    await assertAdmin(context as any);
+    await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: req, error: reqErr } = await supabaseAdmin
@@ -146,7 +96,7 @@ export const decideAccessRequest = createServerFn({ method: "POST" })
       .update({
         status: data.approve ? "approved" : "denied",
         decided_at: new Date().toISOString(),
-        decided_by: (context as any).userId,
+        decided_by: context.userId,
       })
       .eq("id", req.id);
     if (updErr) throw new Error(updErr.message);

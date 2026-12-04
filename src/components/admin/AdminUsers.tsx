@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { listUsers, grantAdmin, revokeAdmin, resendConfirmation, type AdminUser } from "@/lib/admin-users.functions";
+import {
+  listUsers,
+  grantAdmin,
+  revokeAdmin,
+  resendConfirmation,
+  type AdminUser,
+} from "@/lib/admin-users.functions";
 import { Btn, Card } from "./ui";
 import { AdminAccessRequests } from "./AdminAccessRequests";
+import { errorMessage } from "@/lib/utils";
 
 const POLL_MS = 20000;
 
@@ -18,7 +25,6 @@ export function AdminUsers() {
   const revoke = useServerFn(revokeAdmin);
   const resend = useServerFn(resendConfirmation);
 
-
   const [users, setUsers] = useState<AdminUser[] | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -28,21 +34,24 @@ export function AdminUsers() {
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const inFlight = useRef(false);
 
-  const load = useCallback(async (opts?: { silent?: boolean }) => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    if (!opts?.silent) setRefreshing(true);
-    try {
-      setUsers(await fetchUsers());
-      setUpdatedAt(new Date());
-      setMsg(null);
-    } catch (err: any) {
-      setMsg(err.message ?? "Could not load accounts.");
-    } finally {
-      inFlight.current = false;
-      setRefreshing(false);
-    }
-  }, [fetchUsers]);
+  const load = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (inFlight.current) return;
+      inFlight.current = true;
+      if (!opts?.silent) setRefreshing(true);
+      try {
+        setUsers(await fetchUsers());
+        setUpdatedAt(new Date());
+        setMsg(null);
+      } catch (err: unknown) {
+        setMsg(errorMessage(err, "Could not load accounts."));
+      } finally {
+        inFlight.current = false;
+        setRefreshing(false);
+      }
+    },
+    [fetchUsers],
+  );
 
   useEffect(() => {
     load();
@@ -60,24 +69,31 @@ export function AdminUsers() {
   }, [load]);
 
   const act = async (id: string, makeAdmin: boolean) => {
-    setBusyId(id); setMsg(null);
+    setBusyId(id);
+    setMsg(null);
     try {
       if (makeAdmin) await grant({ data: { userId: id } });
       else await revoke({ data: { userId: id } });
       await load({ silent: true });
-    } catch (err: any) {
-      setMsg(err.message ?? "Something went wrong.");
-    } finally { setBusyId(null); }
+    } catch (err: unknown) {
+      setMsg(errorMessage(err, "Something went wrong."));
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const doResend = async (u: AdminUser) => {
-    setBusyId(u.id); setMsg(null); setNotice(null);
+    setBusyId(u.id);
+    setMsg(null);
+    setNotice(null);
     try {
       await resend({ data: { email: u.email } });
       setNotice(`Confirmation email sent to ${u.email}.`);
-    } catch (err: any) {
-      setMsg(err.message ?? "Could not send the confirmation email.");
-    } finally { setBusyId(null); }
+    } catch (err: unknown) {
+      setMsg(errorMessage(err, "Could not send the confirmation email."));
+    } finally {
+      setBusyId(null);
+    }
   };
 
   if (!users) return <p className="text-sm text-muted-foreground">Loading…</p>;
@@ -85,11 +101,21 @@ export function AdminUsers() {
   return (
     <div className="space-y-4 max-w-5xl">
       <AdminAccessRequests onChanged={() => load({ silent: true })} />
-      {msg && <p className="text-sm text-destructive" role="alert">{msg}</p>}
-      {notice && <p className="text-sm text-muted-foreground" role="status" aria-live="polite">{notice}</p>}
+      {msg && (
+        <p className="text-sm text-destructive" role="alert">
+          {msg}
+        </p>
+      )}
+      {notice && (
+        <p className="text-sm text-muted-foreground" role="status" aria-live="polite">
+          {notice}
+        </p>
+      )}
       <div className="flex items-center justify-between gap-4">
         <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
-          {updatedAt ? `${users.length} account${users.length === 1 ? "" : "s"} · updated ${updatedAt.toLocaleTimeString()}` : ""}
+          {updatedAt
+            ? `${users.length} account${users.length === 1 ? "" : "s"} · updated ${updatedAt.toLocaleTimeString()}`
+            : ""}
         </p>
         <Btn disabled={refreshing} onClick={() => load()}>
           {refreshing ? "Refreshing…" : "Refresh"}
@@ -138,7 +164,11 @@ export function AdminUsers() {
                   {u.isAdmin ? (
                     <div className="flex items-center justify-end gap-3">
                       <span className="text-xs uppercase tracking-[0.18em]">Admin</span>
-                      <Btn variant="danger" disabled={busyId === u.id} onClick={() => act(u.id, false)}>
+                      <Btn
+                        variant="danger"
+                        disabled={busyId === u.id}
+                        onClick={() => act(u.id, false)}
+                      >
                         {busyId === u.id ? "…" : "Remove"}
                       </Btn>
                     </div>
@@ -154,9 +184,10 @@ export function AdminUsers() {
         </table>
       </Card>
       <p className="text-xs text-muted-foreground">
-        The list refreshes automatically, so new sign-ups and sign-ins appear here on their own. Accounts that haven't confirmed their email can't sign in yet. There must always be at least one admin.
+        The list refreshes automatically, so new sign-ups and sign-ins appear here on their own.
+        Accounts that haven't confirmed their email can't sign in yet. There must always be at least
+        one admin.
       </p>
-
     </div>
   );
 }

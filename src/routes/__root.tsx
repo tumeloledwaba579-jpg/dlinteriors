@@ -42,12 +42,18 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <p className="mt-3 text-sm text-muted-foreground">Please try again, or head back home.</p>
         <div className="mt-6 flex justify-center gap-3">
           <button
-            onClick={() => { router.invalidate(); reset(); }}
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
             className="rounded-full border border-foreground/80 px-5 py-2 text-xs uppercase tracking-[0.18em]"
           >
             Try again
           </button>
-          <a href="/" className="rounded-full bg-foreground px-5 py-2 text-xs uppercase tracking-[0.18em] text-background">
+          <a
+            href="/"
+            className="rounded-full bg-foreground px-5 py-2 text-xs uppercase tracking-[0.18em] text-background"
+          >
             Go home
           </a>
         </div>
@@ -62,17 +68,43 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "dl interiors — Residential Interior Design, Johannesburg & Pretoria" },
-      { name: "description", content: "Full turnkey and consultation interior design across residential, corporate, hospitality and retail projects in South Africa." },
+      {
+        name: "description",
+        content:
+          "Full turnkey and consultation interior design across residential, corporate, hospitality and retail projects in South Africa.",
+      },
       { name: "author", content: "dl interiors" },
-      { property: "og:title", content: "dl interiors — Residential Interior Design, Johannesburg & Pretoria" },
-      { property: "og:description", content: "Full turnkey and consultation interior design across residential, corporate, hospitality and retail projects in South Africa." },
+      {
+        property: "og:title",
+        content: "dl interiors — Residential Interior Design, Johannesburg & Pretoria",
+      },
+      {
+        property: "og:description",
+        content:
+          "Full turnkey and consultation interior design across residential, corporate, hospitality and retail projects in South Africa.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "dl interiors" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "dl interiors — Residential Interior Design, Johannesburg & Pretoria" },
-      { name: "twitter:description", content: "Full turnkey and consultation interior design across residential, corporate, hospitality and retail projects in South Africa." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/198d9ba3-8e9b-4db8-8802-f077861ea6fb/id-preview-61b9d617--f738dd01-a75a-4ea2-994a-4a03a529602f.lovable.app-1783505109219.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/198d9ba3-8e9b-4db8-8802-f077861ea6fb/id-preview-61b9d617--f738dd01-a75a-4ea2-994a-4a03a529602f.lovable.app-1783505109219.png" },
+      {
+        name: "twitter:title",
+        content: "dl interiors — Residential Interior Design, Johannesburg & Pretoria",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Full turnkey and consultation interior design across residential, corporate, hospitality and retail projects in South Africa.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/198d9ba3-8e9b-4db8-8802-f077861ea6fb/id-preview-61b9d617--f738dd01-a75a-4ea2-994a-4a03a529602f.lovable.app-1783505109219.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/198d9ba3-8e9b-4db8-8802-f077861ea6fb/id-preview-61b9d617--f738dd01-a75a-4ea2-994a-4a03a529602f.lovable.app-1783505109219.png",
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -86,17 +118,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
     ],
 
-    scripts: [{
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "LocalBusiness",
-        name: "dl interiors",
-        description: "Residential interior design studio in Johannesburg and Pretoria.",
-        areaServed: ["Johannesburg", "Pretoria", "South Africa"],
-        address: { "@type": "PostalAddress", addressLocality: "Johannesburg", addressCountry: "ZA" },
-      }),
-    }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "LocalBusiness",
+          name: "dl interiors",
+          description: "Residential interior design studio in Johannesburg and Pretoria.",
+          areaServed: ["Johannesburg", "Pretoria", "South Africa"],
+          address: {
+            "@type": "PostalAddress",
+            addressLocality: "Johannesburg",
+            addressCountry: "ZA",
+          },
+        }),
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -107,7 +145,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+      </head>
       <body>
         {children}
         <Scripts />

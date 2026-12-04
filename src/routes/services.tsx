@@ -1,20 +1,41 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Home, Layout, Palette, Sparkles, Leaf, ClipboardCheck, type LucideIcon } from "lucide-react";
+import {
+  Home,
+  Layout,
+  Palette,
+  Sparkles,
+  Leaf,
+  ClipboardCheck,
+  type LucideIcon,
+} from "lucide-react";
 import { useSiteContent } from "@/lib/site-content";
 import { supabase } from "@/integrations/supabase/client";
 
 // One shape for a service card, whatever it came from (the database, via
 // /admin, or the built-in placeholder copy below).
-type ServiceCardView = { icon?: string; title: string; body: string; for?: string; investment?: string };
+type ServiceCardView = {
+  icon?: string;
+  title: string;
+  body: string;
+  for?: string;
+  investment?: string;
+};
 
 export const Route = createFileRoute("/services")({
   head: () => ({
     meta: [
       { title: "Services — dl interiors" },
-      { name: "description", content: "Full interior design, space planning, styling, color consultation and project management for residential clients in South Africa." },
+      {
+        name: "description",
+        content:
+          "Full interior design, space planning, styling, color consultation and project management for residential clients in South Africa.",
+      },
       { property: "og:title", content: "Services — dl interiors" },
-      { property: "og:description", content: "Full-service residential interior design from Johannesburg & Pretoria." },
+      {
+        property: "og:description",
+        content: "Full-service residential interior design from Johannesburg & Pretoria.",
+      },
       { property: "og:url", content: "/services" },
     ],
     links: [{ rel: "canonical", href: "/services" }],
@@ -48,8 +69,11 @@ function ServicesPage() {
               title: d.title,
               body: d.description,
               investment: d.investment || undefined,
-              for: Array.isArray(d.features) && d.features.length > 0 ? (d.features as string[]).join(", ") : undefined,
-            }))
+              for:
+                Array.isArray(d.features) && d.features.length > 0
+                  ? (d.features as string[]).join(", ")
+                  : undefined,
+            })),
           );
         }
       });
@@ -61,7 +85,9 @@ function ServicesPage() {
     <div className="pt-32 md:pt-40">
       <header className="mx-auto max-w-7xl px-6">
         <p className="eyebrow">{header.eyebrow}</p>
-        <h1 className="mt-4 max-w-4xl font-serif text-5xl leading-[1.05] md:text-7xl">{header.heading}</h1>
+        <h1 className="mt-4 max-w-4xl font-serif text-5xl leading-[1.05] md:text-7xl">
+          {header.heading}
+        </h1>
         <p className="mt-6 max-w-xl text-base text-muted-foreground">{header.intro}</p>
       </header>
 
@@ -75,8 +101,16 @@ function ServicesPage() {
                 <h2 className="mt-6 font-serif text-2xl">{s.title}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.body}</p>
                 <div className="mt-6 space-y-1 text-xs text-muted-foreground">
-                  {s.for && <p><span className="text-foreground/70">Ideal for:</span> {s.for}</p>}
-                  {s.investment && <p><span className="text-foreground/70">Investment:</span> {s.investment}</p>}
+                  {s.for && (
+                    <p>
+                      <span className="text-foreground/70">Ideal for:</span> {s.for}
+                    </p>
+                  )}
+                  {s.investment && (
+                    <p>
+                      <span className="text-foreground/70">Investment:</span> {s.investment}
+                    </p>
+                  )}
                 </div>
               </div>
             );
@@ -104,7 +138,10 @@ function ServicesPage() {
           {cta.headingLead} <em className="italic text-primary">{cta.headingItalic}</em>
         </h2>
         <p className="mx-auto mt-6 max-w-lg text-base text-muted-foreground">{cta.body}</p>
-        <Link to="/contact" className="mt-10 inline-block rounded-full bg-foreground px-8 py-4 text-xs uppercase tracking-[0.2em] text-background hover:bg-primary transition-colors">
+        <Link
+          to="/contact"
+          className="mt-10 inline-block rounded-full bg-foreground px-8 py-4 text-xs uppercase tracking-[0.2em] text-background hover:bg-primary transition-colors"
+        >
           {cta.buttonLabel}
         </Link>
       </section>

@@ -21,10 +21,10 @@ function PendingBadge() {
   );
 }
 
-
-
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — dl interiors" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Admin — dl interiors" }, { name: "robots", content: "noindex" }],
+  }),
   component: AdminPage,
 });
 
@@ -46,7 +46,6 @@ function AdminPage() {
     return <div className="min-h-screen flex items-center justify-center pt-32">Loading…</div>;
   }
 
-
   const tabs: { id: Tab; label: string }[] = [
     { id: "pages", label: "Pages" },
     { id: "projects", label: "Projects" },
@@ -57,7 +56,6 @@ function AdminPage() {
     { id: "users", label: "Users" },
   ];
 
-
   return (
     <div className="min-h-screen pt-32 pb-24 px-6 bg-background">
       <div className="mx-auto max-w-7xl">
@@ -67,18 +65,35 @@ function AdminPage() {
             <h1 className="mt-2 font-serif text-4xl">Manage site content</h1>
           </div>
           <div className="flex items-center gap-4">
-            <Link to="/" className="text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground">View site</Link>
-            <button onClick={async () => { await supabase.auth.signOut(); nav({ to: "/login" }); }}
-              className="rounded-full border border-foreground/80 px-4 py-2 text-xs uppercase tracking-[0.18em]">Sign out</button>
+            <Link
+              to="/"
+              className="text-xs uppercase tracking-[0.18em] text-muted-foreground hover:text-foreground"
+            >
+              View site
+            </Link>
+            <button
+              onClick={async () => {
+                await supabase.auth.signOut();
+                nav({ to: "/login" });
+              }}
+              className="rounded-full border border-foreground/80 px-4 py-2 text-xs uppercase tracking-[0.18em]"
+            >
+              Sign out
+            </button>
           </div>
         </header>
 
         <nav className="mt-10 flex flex-wrap gap-2 border-b border-border">
           {tabs.map((t) => (
-            <button key={t.id} onClick={() => setTab(t.id)}
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
               className={`px-5 py-3 text-xs uppercase tracking-[0.18em] border-b-2 -mb-px transition-colors ${
-                tab === t.id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}>
+                tab === t.id
+                  ? "border-foreground text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
               {t.label}
               {t.id === "users" && <PendingBadge />}
             </button>
@@ -93,7 +108,6 @@ function AdminPage() {
           {tab === "contact" && <AdminContact />}
           {tab === "inquiries" && <AdminInquiries />}
           {tab === "users" && <AdminUsers />}
-
         </div>
       </div>
     </div>

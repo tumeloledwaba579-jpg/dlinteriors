@@ -29,8 +29,7 @@ async function ensureProfile(user: User) {
         : typeof metadata.name === "string"
           ? metadata.name
           : "",
-    avatar_url:
-      typeof metadata.avatar_url === "string" ? metadata.avatar_url : null,
+    avatar_url: typeof metadata.avatar_url === "string" ? metadata.avatar_url : null,
     phone: user.phone ?? (typeof metadata.phone === "string" ? metadata.phone : null),
   });
 }
@@ -50,10 +49,7 @@ export function useAuth() {
       setSession(s);
       setUser(s?.user ?? null);
       if (s?.user) {
-        const [admin] = await Promise.all([
-          checkAdmin(s.user.id),
-          ensureProfile(s.user),
-        ]);
+        const [admin] = await Promise.all([checkAdmin(s.user.id), ensureProfile(s.user)]);
         if (!active) return;
         setIsAdmin(admin);
       } else {
