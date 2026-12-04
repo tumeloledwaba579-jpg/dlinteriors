@@ -4,4 +4,13 @@
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
+  // Public values only (the publishable key is designed to be exposed in the browser).
+  // Kept here, not just in the Cloudflare dashboard, because `wrangler deploy` REPLACES
+  // dashboard-set variables with whatever is in this file.
+  // NEVER put SUPABASE_SERVICE_ROLE_KEY here: it is a Secret, set it in
+  // Cloudflare -> Worker -> Settings -> Variables and Secrets (type: Secret).
+  "vars": {
+    "SUPABASE_URL": "https://ppypgqmcqfoyxiqlaroy.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_Z1t55NRIxPju4k2g0IvvqQ_dAGXJFYz"
+  }
 }

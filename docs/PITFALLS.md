@@ -414,8 +414,14 @@ build will pass.
    `SUPABASE_SERVICE_ROLE_KEY` at runtime. The `VITE_…` values in `.env` only
    reach the browser; they do NOT reach the Worker's server code.
 
+**Update:** `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` now live in
+`wrangler.jsonc` (`vars`), because `wrangler deploy` REPLACES dashboard-set
+variables with the config file — values added only in the dashboard are wiped
+on the next deploy. Only the secret below still has to be set in Cloudflare
+(secrets survive deploys).
+
 **Fix:** Cloudflare → Workers & Pages → `dlinteriors` → Settings →
-**Variables and Secrets**, add:
+**Variables and Secrets**, make sure these exist:
 - `SUPABASE_URL` = `https://ppypgqmcqfoyxiqlaroy.supabase.co` (Text)
 - `SUPABASE_PUBLISHABLE_KEY` = the publishable/anon key (Text)
 - `SUPABASE_SERVICE_ROLE_KEY` = the **service_role** key from Supabase →
