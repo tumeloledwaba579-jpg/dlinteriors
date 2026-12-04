@@ -374,3 +374,27 @@ under Redirect URLs.
 
 **Avoid it:** whenever a Worker is renamed or a domain added, update the
 Site URL + Redirect URLs in **that project's** Supabase dashboard.
+
+## Cloudflare build fails: "lockfile had changes, but lockfile is frozen"
+
+**Symptom:** a Cloudflare "Workers Builds" log ends with
+`bun install --frozen-lockfile` → `error: lockfile had changes, but
+lockfile is frozen` → `Failed: error occurred while installing tools or
+dependencies`.
+
+**Why:** this repo has **two** lockfiles (`bun.lock` from Lovable, and
+`package-lock.json` from npm). When a dependency is removed with npm
+(here `@lovable.dev/cloud-auth-js`), only `package-lock.json` updates.
+Cloudflare's own build sees `bun.lock` and runs bun in frozen mode, which
+refuses to run when `package.json` and `bun.lock` disagree.
+
+**Fix:** regenerate `bun.lock` and commit it. In this sandbox bun can't
+download tarballs through the proxy, but `bun install --lockfile-only`
+rewrites the lockfile without downloading anything.
+
+**Avoid it:** after ANY `npm install/uninstall`, also run
+`bun install --lockfile-only` and commit both lockfiles. Better, turn off
+the redundant Cloudflare "Workers Builds" integration (the GitHub Actions
+workflow already deploys) so only one build path exists. Note: GitHub
+Actions uses npm, so a green Actions run does NOT prove the Cloudflare
+build will pass.
