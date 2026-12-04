@@ -398,3 +398,30 @@ the redundant Cloudflare "Workers Builds" integration (the GitHub Actions
 workflow already deploys) so only one build path exists. Note: GitHub
 Actions uses npm, so a green Actions run does NOT prove the Cloudflare
 build will pass.
+
+## Admin → Users page "loads forever"
+
+**Symptom:** the Users tab shows "Loading…" and never finishes.
+
+**Why (two parts):**
+1. *The UI hid the error.* If the first load failed, the page kept showing
+   "Loading…" and the real error message was never displayed. Fixed in
+   `AdminUsers.tsx` — it now shows the error and a "Try again" button.
+2. *The most likely underlying cause* (check the error text the page now
+   shows): the **server-side** settings are missing on the Cloudflare
+   Worker. The Users page runs on the server (`src/lib/admin-users.functions.ts`)
+   and reads `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and
+   `SUPABASE_SERVICE_ROLE_KEY` at runtime. The `VITE_…` values in `.env` only
+   reach the browser; they do NOT reach the Worker's server code.
+
+**Fix:** Cloudflare → Workers & Pages → `dlinteriors` → Settings →
+**Variables and Secrets**, add:
+- `SUPABASE_URL` = `https://ppypgqmcqfoyxiqlaroy.supabase.co` (Text)
+- `SUPABASE_PUBLISHABLE_KEY` = the publishable/anon key (Text)
+- `SUPABASE_SERVICE_ROLE_KEY` = the **service_role** key from Supabase →
+  Project Settings → API (**Secret** type — never put it in code, `.env`, or chat)
+
+Then redeploy (or save; Cloudflare applies it to the next request).
+
+**Avoid it:** any new server function that needs a secret → add it to the
+Worker's Variables and Secrets first, and test the page on the live site.

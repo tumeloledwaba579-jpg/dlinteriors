@@ -96,7 +96,24 @@ export function AdminUsers() {
     }
   };
 
-  if (!users) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  // Before the first successful load: show the real error (with a retry)
+  // instead of "Loading…" forever. Hiding the error here is what made a
+  // missing server setting look like an endless spinner.
+  if (!users) {
+    if (msg) {
+      return (
+        <div className="max-w-xl space-y-3">
+          <p className="text-sm text-destructive" role="alert">
+            Couldn't load accounts: {msg}
+          </p>
+          <Btn disabled={refreshing} onClick={() => load()}>
+            {refreshing ? "Retrying…" : "Try again"}
+          </Btn>
+        </div>
+      );
+    }
+    return <p className="text-sm text-muted-foreground">Loading…</p>;
+  }
 
   return (
     <div className="space-y-4 max-w-5xl">
