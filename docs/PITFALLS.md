@@ -431,3 +431,18 @@ Then redeploy (or save; Cloudflare applies it to the next request).
 
 **Avoid it:** any new server function that needs a secret → add it to the
 Worker's Variables and Secrets first, and test the page on the live site.
+
+## Sign in / Account link missing on phones
+
+**Symptom:** on a phone there is no way to sign in or reach your account.
+
+**Why:** the link lived only in the desktop header block (`hidden md:flex`).
+The mobile menu (the hamburger) was a separate list that was never given
+the link.
+
+**Fix:** added the same Sign in / Account / Admin link to the mobile menu in
+`src/components/site/Header.tsx`.
+
+**Avoid it:** this header has two separate copies of its links (desktop and
+mobile). When you add or change a link, change **both** and test on a phone
+(or your browser's mobile view).

@@ -101,6 +101,13 @@ export function Header() {
               </Link>
             ))}
             <Link
+              to={user ? (isAdmin ? "/admin" : "/account") : "/login"}
+              onClick={() => setOpen(false)}
+              className="py-3 text-base text-foreground/80"
+            >
+              {user ? (isAdmin ? "Admin" : "Account") : "Sign in"}
+            </Link>
+            <Link
               to="/contact"
               onClick={() => setOpen(false)}
               className="mt-2 inline-block rounded-full border border-foreground/80 px-5 py-3 text-center text-xs uppercase tracking-[0.18em]"
