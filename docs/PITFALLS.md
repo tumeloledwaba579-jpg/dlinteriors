@@ -446,3 +446,25 @@ the link.
 **Avoid it:** this header has two separate copies of its links (desktop and
 mobile). When you add or change a link, change **both** and test on a phone
 (or your browser's mobile view).
+
+## Admin bootstrap hardening (2026-12-05)
+
+Three holes in how people become admin were closed in migration
+`20261205075944_harden_admin_bootstrap.sql`:
+
+- The allow-list trigger granted admin at sign-up **without checking the
+  email was confirmed**. Now it only grants when `email_confirmed_at` is set,
+  and a second trigger grants at the moment an allow-listed user confirms.
+  (Google sign-ins arrive already confirmed, so they work as before.)
+- The policy "bootstrap first admin" let any signed-in user make themselves
+  admin whenever the admin table was empty. Removed. If you are ever locked
+  out, add the role with SQL in the Supabase SQL editor instead.
+- The trigger function could be called through the REST API. `EXECUTE` is now
+  revoked from `anon`/`authenticated`.
+
+**To add another admin:** add their email in Admin → Users (allow-list) and
+ask them to sign in with that email and confirm it.
+
+**Lesson:** a migration applied with the Supabase tool has NO local file until
+you create one with the exact same version number — otherwise Supabase
+Preview fails on drift.
