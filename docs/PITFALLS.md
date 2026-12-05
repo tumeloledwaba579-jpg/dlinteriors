@@ -468,3 +468,20 @@ ask them to sign in with that email and confirm it.
 **Lesson:** a migration applied with the Supabase tool has NO local file until
 you create one with the exact same version number — otherwise Supabase
 Preview fails on drift.
+
+## sitemap.xml had relative URLs
+
+**Symptom:** `/sitemap.xml` listed `<loc>/portfolio</loc>` (no domain); search
+engines ignore such a sitemap. It also listed only the bundled sample projects.
+
+**Fix:** `src/lib/sitemap.ts` holds the canonical address (`SITE_URL`) and the
+XML builder; the route reads published projects from the database (falling
+back to the bundled ones when there are none, like the portfolio page does,
+and never failing with a 500 if the database is slow). `public/robots.txt`
+now has a `Sitemap:` line.
+
+**If the domain changes:** edit `SITE_URL` in `src/lib/sitemap.ts` AND the
+`Sitemap:` line in `public/robots.txt`.
+
+After deploying, open `https://www.dlinteriorarch.co.za/sitemap.xml` and check
+every `<loc>` starts with `https://`, then submit it in Google Search Console.
