@@ -27,4 +27,4 @@ Pushing to `main` runs `.github/workflows/deploy.yml`, which builds with npm and
 The owner's email is auto-granted admin on first sign-in. To add more admins use **Admin → Users**, or add the email to the allow-list (see `docs/EDITING-CONTENT.md`).
 
 ## Lockfiles
-There are two (`package-lock.json` and `bun.lock`). After any dependency change run `npm install --legacy-peer-deps` **and** `bun install --lockfile-only`, and commit both.
+Only `package-lock.json` (npm). After any dependency change run `npm install --legacy-peer-deps` and commit it. `bun.lock` was removed once Cloudflare's own Git build was disconnected; don't re-add it.

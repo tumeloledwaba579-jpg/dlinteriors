@@ -529,3 +529,7 @@ check them by hand after any framework upgrade.
 - Admin → Projects shows a "Copy samples so I can edit them" button while the table is empty. Sample photos have stable copies in `public/samples/`.
 
 **Rule:** anything the visitor sees on first paint must come from a route `loader`, never from a `useEffect` fetch. To test that locally, point `VITE_SUPABASE_URL` at a fake server and `curl` the page. If the saved text is in the HTML, it is rendered on the server.
+
+## bun.lock removed
+
+Deploys run through GitHub Actions with npm, so `package-lock.json` is the only lockfile. `bun.lock` and `bunfig.toml` only existed for Cloudflare's own Git build (which failed with "lockfile had changes, but lockfile is frozen" whenever the two drifted). That build is disconnected, so they were deleted. If you ever reconnect Cloudflare's Git build, set its build command to `npm install --legacy-peer-deps && npm run build`.
