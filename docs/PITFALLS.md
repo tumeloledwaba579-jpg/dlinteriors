@@ -485,3 +485,31 @@ now has a `Sitemap:` line.
 
 After deploying, open `https://www.dlinteriorarch.co.za/sitemap.xml` and check
 every `<loc>` starts with `https://`, then submit it in Google Search Console.
+
+## Security upgrade of TanStack Start (2026-12-05)
+
+`npm audit` flagged a **critical** advisory
+([GHSA-qx66-fv34-fjm8](https://github.com/advisories/GHSA-qx66-fv34-fjm8):
+reflected XSS in server-function responses) in `@tanstack/react-start`
+< 1.168.60 / `start-server-core` < 1.169.39. Fixed by moving to
+`@tanstack/react-start` **~1.168.61** (was 1.168.35).
+
+**What we learned the hard way**
+- The "obvious" upgrade (`^1.170.0`, which `npm audit fix --force` would pick)
+  is a **breaking** release: `inputValidator` was renamed, so the build failed.
+  Always look for a patched release *in the same minor line* first
+  (`npm view <pkg> versions`) and pin it with `~`.
+- Forcing just the sub-package with `overrides` mixed incompatible versions
+  and broke the build. Don't override framework internals; upgrade the parent.
+- The newer framework types the error components as `ErrorComponentProps`;
+  `src/router.tsx` and `src/routes/__root.tsx` now use that type.
+- If `npm install` dies with `ENOTEMPTY` or `The "from" argument must be of
+  type string`, a previous install left `node_modules` half-written:
+  `rm -rf node_modules && npm install --legacy-peer-deps`.
+
+**How it was checked:** type-check, lint, build, then ran the built Worker with
+`npx wrangler dev --config .output/server/wrangler.json` and compared every
+public page's text and the sitemap against the pre-upgrade build (identical).
+That is the quick way to smoke-test an upgrade without deploying.
+Signed-in flows (login, Admin → Users, contact form) can't be tested that way —
+check them by hand after any framework upgrade.

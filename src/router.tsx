@@ -1,8 +1,8 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
+import { createRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { routeTree } from "./routeTree.gen";
 
-function DefaultErrorComponent({ error }: { error: Error }) {
+function DefaultErrorComponent({ error }: ErrorComponentProps) {
   console.error(error);
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-6 pt-32">
