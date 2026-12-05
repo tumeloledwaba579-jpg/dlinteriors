@@ -513,3 +513,19 @@ public page's text and the sitemap against the pre-upgrade build (identical).
 That is the quick way to smoke-test an upgrade without deploying.
 Signed-in flows (login, Admin → Users, contact form) can't be tested that way —
 check them by hand after any framework upgrade.
+
+## Saved content flashes the defaults on every reload, and the portfolio can't be edited
+
+**Symptom:** after editing text in Admin, every reload briefly showed the original wording (and the placeholder phone number) before the saved version appeared. On the portfolio page, the six sample projects were shown and there was nothing to edit.
+
+**Cause:**
+1. `useSiteContent` and `useContactInfo` fetched from Supabase in a `useEffect`, i.e. only in the browser after the page had already rendered. The server HTML always contained the built-in defaults.
+2. `/portfolio` did the same for projects. The sample projects live in the code (`src/lib/projects.ts`), not the database, so Admin → Projects had nothing to edit.
+
+**Fix:**
+- The root route has a `loader` (`fetchSiteData()`) that loads `site_content` and `contact_info` before rendering, on the server for a fresh visit. The result is shared through `SiteDataContext`, so the hooks just read it. If the database is unreachable the site still renders with the defaults.
+- Saving in Admin calls `invalidateSiteContent()`, which re-runs the loader so the rest of the site updates at once.
+- `/portfolio` loads its projects in a route `loader` too. Its heading and intro are editable (Admin → Pages → Portfolio page).
+- Admin → Projects shows a "Copy samples so I can edit them" button while the table is empty. Sample photos have stable copies in `public/samples/`.
+
+**Rule:** anything the visitor sees on first paint must come from a route `loader`, never from a `useEffect` fetch. To test that locally, point `VITE_SUPABASE_URL` at a fake server and `curl` the page. If the saved text is in the HTML, it is rendered on the server.

@@ -1,6 +1,24 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { projects as sampleProjects } from "@/lib/projects";
+import lounge from "@/assets/project-lounge.jpg";
+import kitchen from "@/assets/project-kitchen.jpg";
+import bedroom from "@/assets/project-bedroom.jpg";
+import bath from "@/assets/project-bath.jpg";
+import dining from "@/assets/project-dining.jpg";
+import office from "@/assets/project-office.jpg";
 import { Btn, Card, ImageUpload, Input, Label, Textarea } from "./ui";
+
+// Stable copies of the sample photos live in /public/samples, because the
+// bundled imports get a new hashed filename on every build.
+const SAMPLE_PHOTO: Record<string, string> = {
+  [lounge]: "/samples/project-lounge.jpg",
+  [kitchen]: "/samples/project-kitchen.jpg",
+  [bedroom]: "/samples/project-bedroom.jpg",
+  [bath]: "/samples/project-bath.jpg",
+  [dining]: "/samples/project-dining.jpg",
+  [office]: "/samples/project-office.jpg",
+};
 
 type Project = {
   id: string;
@@ -78,6 +96,43 @@ export function AdminProjects() {
       return load();
     }
     setEditing(null);
+    load();
+  };
+
+  // The public portfolio shows built-in sample projects until real ones exist.
+  // They are not in the database, so they can't be edited. This copies them in.
+  const importSamples = async () => {
+    if (!confirm("Copy the 6 sample projects into your portfolio so you can edit them?")) return;
+    const rows = sampleProjects.map((p, i) => ({
+      slug: p.slug,
+      title: p.title,
+      location: p.location,
+      style: p.style,
+      space: p.space,
+      year: p.year,
+      cover_image: SAMPLE_PHOTO[p.image] ?? p.image,
+      palette: p.palette,
+      materials: p.materials,
+      challenge: p.challenge,
+      solution: p.solution,
+      narrative: p.narrative,
+      published: true,
+      sort_order: i,
+    }));
+    const { data, error } = await supabase.from("projects").insert(rows).select("id,slug");
+    if (error) return alert(error.message);
+    const gallery = (data ?? []).flatMap((row) => {
+      const sample = sampleProjects.find((p) => p.slug === row.slug);
+      return (sample?.gallery ?? []).map((url, n) => ({
+        project_id: row.id,
+        url: SAMPLE_PHOTO[url] ?? url,
+        sort_order: n,
+      }));
+    });
+    if (gallery.length) {
+      const { error: gErr } = await supabase.from("project_images").insert(gallery);
+      if (gErr) alert(gErr.message);
+    }
     load();
   };
 
@@ -331,9 +386,19 @@ export function AdminProjects() {
           </div>
         ))}
         {items.length === 0 && (
-          <p className="text-sm text-muted-foreground">
-            No projects yet. Click "+ New project" to add your first.
-          </p>
+          <Card>
+            <p className="text-sm">
+              No projects yet, so visitors currently see 6 built-in sample projects, and those can't
+              be edited here.
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Copy them in to edit or replace them, or click "+ New project" to start from scratch.
+              As soon as you publish a project, the samples disappear from the site.
+            </p>
+            <div className="mt-3">
+              <Btn onClick={importSamples}>Copy samples so I can edit them</Btn>
+            </div>
+          </Card>
         )}
       </div>
     </div>

@@ -9,7 +9,9 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 
+import { useEffect } from "react";
 import appCss from "../styles.css?url";
+import { SiteDataContext, fetchSiteData, registerSiteRefresh } from "@/lib/site-content";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 
@@ -64,6 +66,10 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Saved text, images and contact details are loaded before the page renders
+  // so visitors never see the built-in defaults flash first.
+  loader: () => fetchSiteData(),
+  staleTime: 30_000,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -159,13 +165,21 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const siteData = Route.useLoaderData();
+  const router = useRouter();
+  useEffect(() => {
+    registerSiteRefresh(() => void router.invalidate());
+    return () => registerSiteRefresh(null);
+  }, [router]);
   return (
     <QueryClientProvider client={queryClient}>
-      <Header />
-      <main>
-        <Outlet />
-      </main>
-      <Footer />
+      <SiteDataContext.Provider value={siteData}>
+        <Header />
+        <main>
+          <Outlet />
+        </main>
+        <Footer />
+      </SiteDataContext.Provider>
     </QueryClientProvider>
   );
 }

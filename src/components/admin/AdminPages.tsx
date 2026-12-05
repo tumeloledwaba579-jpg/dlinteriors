@@ -9,13 +9,14 @@ import {
 import { Btn, Card, ImageUpload, Input, Label, Textarea } from "./ui";
 import { errorMessage } from "@/lib/utils";
 
-type PageTab = "site" | "home" | "about" | "services" | "contact";
+type PageTab = "site" | "home" | "about" | "services" | "portfolio" | "contact";
 
 const tabs: { id: PageTab; label: string }[] = [
   { id: "site", label: "Site / Branding" },
   { id: "home", label: "Home" },
   { id: "about", label: "About page" },
   { id: "services", label: "Services page" },
+  { id: "portfolio", label: "Portfolio page" },
   { id: "contact", label: "Contact page" },
 ];
 
@@ -786,6 +787,37 @@ export function AdminPages() {
               </div>
             )}
           />
+        </>
+      )}
+
+      {tab === "portfolio" && (
+        <>
+          <SectionEditor
+            sectionKey="portfolio.header"
+            title="Page header"
+            render={(d, set) => (
+              <div className="grid gap-4">
+                <div>
+                  <Label>Heading</Label>
+                  <Input
+                    value={d.heading}
+                    onChange={(e) => set({ ...d, heading: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Intro</Label>
+                  <Textarea
+                    rows={2}
+                    value={d.intro}
+                    onChange={(e) => set({ ...d, intro: e.target.value })}
+                  />
+                </div>
+              </div>
+            )}
+          />
+          <p className="text-xs text-muted-foreground">
+            The projects themselves are managed in the Projects tab.
+          </p>
         </>
       )}
 

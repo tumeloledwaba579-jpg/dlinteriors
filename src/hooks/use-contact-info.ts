@@ -1,13 +1,9 @@
-import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useContext } from "react";
+import { SiteDataContext, type ContactInfoRow } from "@/lib/site-content";
 
-export type ContactInfo = {
-  email: string;
-  phone: string;
-  address: string;
-  instagram: string;
-  pinterest: string;
-};
+export type ContactInfo = ContactInfoRow;
+
+// Shown only until the studio saves its details in Admin → Contact.
 const DEFAULTS: ContactInfo = {
   email: "hello@dlinteriors.co.za",
   phone: "+27 11 000 0000",
@@ -16,17 +12,9 @@ const DEFAULTS: ContactInfo = {
   pinterest: "",
 };
 
-export function useContactInfo() {
-  const [c, setC] = useState<ContactInfo>(DEFAULTS);
-  useEffect(() => {
-    supabase
-      .from("contact_info")
-      .select("email,phone,address,instagram,pinterest")
-      .eq("id", 1)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) setC(data as ContactInfo);
-      });
-  }, []);
-  return c;
+// Read from the data the root route already loaded, so there is no flash of
+// the placeholder details on reload.
+export function useContactInfo(): ContactInfo {
+  const { contact } = useContext(SiteDataContext);
+  return contact ?? DEFAULTS;
 }

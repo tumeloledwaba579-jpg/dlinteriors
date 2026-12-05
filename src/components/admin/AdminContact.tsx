@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { invalidateSiteContent } from "@/lib/site-content";
 import { Btn, Card, Input, Label, Textarea } from "./ui";
 
 type C = {
@@ -29,6 +30,7 @@ export function AdminContact() {
   const save = async () => {
     const { id, ...rest } = c;
     const { error } = await supabase.from("contact_info").update(rest).eq("id", 1);
+    if (!error) invalidateSiteContent();
     setMsg(error ? error.message : "Saved.");
     setTimeout(() => setMsg(null), 3000);
   };

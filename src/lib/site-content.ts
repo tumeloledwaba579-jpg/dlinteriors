@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import hero from "@/assets/hero-1.jpg";
 import designer from "@/assets/designer.jpg";
@@ -116,6 +116,10 @@ export type SiteContent = {
     headingItalic: string;
     body: string;
     buttonLabel: string;
+  };
+  "portfolio.header": {
+    heading: string;
+    intro: string;
   };
   "contact.header": {
     eyebrow: string;
@@ -358,6 +362,10 @@ export const DEFAULTS: SiteContent = {
     body: "Tell us about your home, your timeline and what's important to you — we'll come back to you within a day.",
     buttonLabel: "Book a free consultation",
   },
+  "portfolio.header": {
+    heading: "Portfolio",
+    intro: "A selection of recent residential commissions across South Africa.",
+  },
   "contact.header": {
     eyebrow: "Contact",
     headingLead: "Tell us about your",
@@ -387,44 +395,67 @@ export const DEFAULTS: SiteContent = {
   },
 };
 
-let cache: Record<string, unknown> | null = null;
-let pending: Promise<void> | null = null;
-const listeners = new Set<() => void>();
+// ---------------------------------------------------------------------------
+// Where saved content comes from
+//
+// The root route loads every saved section once (on the server for the first
+// page load, in the browser while navigating) and hands it to the whole app
+// through SiteDataContext. Because it is already there when the page renders,
+// the visitor never sees the built-in defaults flash before the saved text.
+// See docs/PITFALLS.md ("Saved content flashes the defaults").
+// ---------------------------------------------------------------------------
+export type ContactInfoRow = {
+  email: string;
+  phone: string;
+  address: string;
+  instagram: string;
+  pinterest: string;
+};
+export type SiteData = {
+  content: Record<string, unknown>;
+  contact: ContactInfoRow | null;
+};
 
-async function load() {
-  if (cache) return;
-  if (!pending) {
-    pending = (async () => {
-      const { data } = await supabase.from("site_content").select("section,data");
-      const next: Record<string, unknown> = {};
-      for (const row of (data as { section: string; data: unknown }[] | null) ?? []) {
-        next[row.section] = row.data;
-      }
-      cache = next;
-      listeners.forEach((l) => l());
-    })();
+export const EMPTY_SITE_DATA: SiteData = { content: {}, contact: null };
+
+export const SiteDataContext = createContext<SiteData>(EMPTY_SITE_DATA);
+
+export async function fetchSiteData(): Promise<SiteData> {
+  try {
+    const [content, contact] = await Promise.all([
+      supabase.from("site_content").select("section,data"),
+      supabase
+        .from("contact_info")
+        .select("email,phone,address,instagram,pinterest")
+        .eq("id", 1)
+        .maybeSingle(),
+    ]);
+    const next: Record<string, unknown> = {};
+    for (const row of (content.data as { section: string; data: unknown }[] | null) ?? []) {
+      next[row.section] = row.data;
+    }
+    return { content: next, contact: (contact.data as ContactInfoRow | null) ?? null };
+  } catch (e) {
+    // The site must still render (with the built-in text) if the database is down.
+    console.error("[site-data] could not load saved content", e);
+    return EMPTY_SITE_DATA;
   }
-  await pending;
 }
 
 export function useSiteContent<K extends SectionKey>(key: K): SiteContent[K] {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const l = () => tick((v) => v + 1);
-    listeners.add(l);
-    load();
-    return () => {
-      listeners.delete(l);
-    };
-  }, []);
-  const stored = (cache?.[key] ?? {}) as Partial<SiteContent[K]>;
+  const { content } = useContext(SiteDataContext);
+  const stored = (content[key] ?? {}) as Partial<SiteContent[K]>;
   return { ...DEFAULTS[key], ...stored } as SiteContent[K];
 }
 
+// The root route registers router.invalidate here so that saving in the admin
+// refreshes what the rest of the site shows straight away.
+let refreshSite: (() => void) | null = null;
+export function registerSiteRefresh(fn: (() => void) | null) {
+  refreshSite = fn;
+}
 export function invalidateSiteContent() {
-  cache = null;
-  pending = null;
-  listeners.forEach((l) => l());
+  refreshSite?.();
 }
 
 export async function saveSection<K extends SectionKey>(key: K, data: SiteContent[K]) {
