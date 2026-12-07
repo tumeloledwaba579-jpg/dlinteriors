@@ -533,3 +533,7 @@ check them by hand after any framework upgrade.
 ## bun.lock removed
 
 Deploys run through GitHub Actions with npm, so `package-lock.json` is the only lockfile. `bun.lock` and `bunfig.toml` only existed for Cloudflare's own Git build (which failed with "lockfile had changes, but lockfile is frozen" whenever the two drifted). That build is disconnected, so they were deleted. If you ever reconnect Cloudflare's Git build, set its build command to `npm install --legacy-peer-deps && npm run build`.
+
+## Social-share image
+
+The preview image used when the site is shared (WhatsApp, Facebook, LinkedIn, X) is `public/og-image.jpg` (1200×630). It must be referenced by a full `https://` URL in `src/routes/__root.tsx` (`og:image` and `twitter:image`); relative paths don't work for crawlers. Keep it under about 300 KB. Platforms cache previews: after changing it, refresh the cache at https://developers.facebook.com/tools/debug/ (also works for WhatsApp).
