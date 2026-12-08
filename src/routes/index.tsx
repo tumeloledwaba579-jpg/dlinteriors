@@ -37,9 +37,12 @@ function Index() {
   const contact = useContactInfo();
   const telHref = `tel:${contact.phone.replace(/\s+/g, "")}`;
 
+  // On phones the projects come straight after the hero and the written
+  // profile sits underneath; from md up the original order is kept.
+  // (Done with flex `order`, so the HTML order stays the same for search engines.)
   return (
-    <>
-      <section className="relative h-[85svh] min-h-[520px] w-full overflow-hidden md:min-h-[640px]">
+    <div className="flex flex-col">
+      <section className="relative order-1 h-[85svh] min-h-[520px] w-full overflow-hidden md:min-h-[640px]">
         <img
           src={hero.image}
           alt=""
@@ -78,7 +81,10 @@ function Index() {
         </div>
       </section>
 
-      <section id="profile" className="mx-auto max-w-7xl px-6 py-16 md:py-36">
+      <section
+        id="profile"
+        className="order-3 mx-auto w-full max-w-7xl px-6 py-16 md:order-2 md:py-36"
+      >
         <div className="grid gap-10 md:grid-cols-12 md:items-center md:gap-14">
           <div className="md:col-span-5">
             <div className="mx-auto aspect-[4/5] max-w-xs overflow-hidden bg-card sm:max-w-sm md:max-w-none">
@@ -118,7 +124,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="bg-card py-16 md:py-32">
+      <section className="order-2 bg-card py-16 md:order-3 md:py-32">
         <div className="mx-auto max-w-7xl px-6">
           <div className="text-center">
             <p className="eyebrow">{cats.eyebrow}</p>
@@ -165,7 +171,7 @@ function Index() {
         </div>
       </section>
 
-      <section id="services" className="mx-auto max-w-7xl px-6 py-16 md:py-32">
+      <section id="services" className="order-4 mx-auto w-full max-w-7xl px-6 py-16 md:py-32">
         <div className="max-w-3xl">
           <p className="eyebrow">{svc.eyebrow}</p>
           <h2 className="mt-3 font-serif text-3xl sm:text-4xl md:text-6xl">
@@ -194,7 +200,7 @@ function Index() {
         </div>
       </section>
 
-      <section id="get-in-touch" className="bg-foreground py-20 md:py-36 text-background">
+      <section id="get-in-touch" className="order-5 bg-foreground py-20 md:py-36 text-background">
         <div className="mx-auto max-w-4xl px-6 text-center">
           <p className="eyebrow text-background/70">{cta.eyebrow}</p>
           <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl md:text-7xl">
@@ -220,6 +226,6 @@ function Index() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

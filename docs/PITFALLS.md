@@ -537,3 +537,7 @@ Deploys run through GitHub Actions with npm, so `package-lock.json` is the only 
 ## Social-share image
 
 The preview image used when the site is shared (WhatsApp, Facebook, LinkedIn, X) is `public/og-image.jpg` (1200×630). It must be referenced by a full `https://` URL in `src/routes/__root.tsx` (`og:image` and `twitter:image`); relative paths don't work for crawlers. Keep it under about 300 KB. Platforms cache previews: after changing it, refresh the cache at https://developers.facebook.com/tools/debug/ (also works for WhatsApp).
+
+## Homepage section order on phones
+
+On phones the projects section comes right after the hero and the profile text sits below it; from `md` up the order is hero → profile → projects. This is done with flex `order-*` classes in `src/routes/index.tsx`, so the HTML order (what search engines and screen readers read) doesn't change. Sections with `mx-auto` need `w-full` inside the flex column, or they shrink to their content width.
